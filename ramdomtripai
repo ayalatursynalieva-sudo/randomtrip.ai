@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RandomTrip KZ — VibeWay (АЖиОЗ 25-11)</title>
+  <style>
+    :root {
+      --bg: #f4f7f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0d9488;
+      --accent-2: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="cobalt"] {
+      --bg: #f3f6fc;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
+      --accent-soft: #dbeafe;
+    }
+
+    [data-theme="amber"] {
+      --bg: #faf6f0;
+      --accent: #d97706;
+      --accent-2: #b45309;
+      --accent-soft: #fef3c7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 265px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+    .nav-group { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-2);
+    }
+    .pill-count {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.07);
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+    .swatches { display: flex; gap: 7px; }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .swatch[data-set-theme="teal"] { background: #0d9488; }
+    .swatch[data-set-theme="cobalt"] { background: #2563eb; }
+    .swatch[data-set-theme="amber"] { background: #d97706; }
+
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .top-left, .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mobile-menu-btn { display: none; }
+
+    .select, .input, .textarea {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .select:focus, .input:focus, .textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .btn, .btn-outline, .btn-soft {
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn {
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn:hover { background: var(--accent-2); }
+    .btn-outline {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-soft {
+      border: 0;
+      background: var(--accent-soft);
+      color: var(--accent-2);
+    }
+
+    .container { padding: 20px; max-width: 1180px; width: 100%; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .hero {
+      background: linear-gradient(125deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 22px; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 13.5px; max-width: 660px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 16px; }
+
+    .metric-val { font-size: 22px; font-weight: 800; margin: 2px 0; }
+    .metric-sub { font-size: 12px; color: var(--muted); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .place-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .place-cat {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-2);
+    }
+    .place-title { font-weight: 800; font-size: 15px; margin: 2px 0; }
+
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .status.ok { background: var(--ok-soft); border-color: #bbf7d0; color: var(--ok); }
+    .status.warn { background: var(--warn-soft); border-color: #fde68a; color: #92400e; }
+
+    .step-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+    }
+    .step-head { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+
+    .summary-pre {
+      white-space: pre-wrap;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .checklist-item:last-child { border-bottom: 0; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+
+    .vibe-dice-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dice-spin { animation: spinDice 0.35s ease; }
+    @keyframes spinDice {
+      0% { transform: rotate(0deg) scale(0.95); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .star-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .star-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        width: 270px;
+        z-index: 50;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open { left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">RT</div>
+        <div>
+          <div class="brand-title">RandomTrip KZ</div>
+          <div class="brand-sub">VibeWay · Группа АЖиОЗ 25-11</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Обзор</button>
+        <button class="nav-btn" data-tab="places" onclick="switchTab('places')">
+          <span>Города и места</span>
+          <span class="pill-count" id="placesCountBadge">36</span>
+        </button>
+        <button class="nav-btn" data-tab="builder" onclick="switchTab('builder')">Конструктор (ИИ)</button>
+        <button class="nav-btn" data-tab="budget" onclick="switchTab('budget')">Бюджет-план</button>
+        <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')">Чек-лист и заметки</button>
+        <button class="nav-btn" data-tab="saved" onclick="switchTab('saved')">
+          <span>Избранное</span>
+          <span class="pill-count" id="savedCountBadge">0</span>
+        </button>
+        <button class="nav-btn" data-tab="scenarios" onclick="switchTab('scenarios')">Сценарии</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="theme-row">
+          <span class="metric-sub">Тема оформления</span>
+          <div class="swatches">
+            <button class="swatch" data-set-theme="teal" title="Бирюзовая" onclick="setTheme('teal')"></button>
+            <button class="swatch" data-set-theme="cobalt" title="Кобальтовая" onclick="setTheme('cobalt')"></button>
+            <button class="swatch" data-set-theme="amber" title="Янтарная" onclick="setTheme('amber')"></button>
+          </div>
+        </div>
+        <button class="btn-outline" onclick="openModal('supportModal')">Связаться с поддержкой</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="btn-outline mobile-menu-btn" onclick="toggleSidebar()">Меню</button>
+          <select id="globalCitySelect" class="select" onchange="selectCity(this.value)"></select>
+          <button class="btn-soft" onclick="randomCityPick()">Рандом</button>
+        </div>
+        <div class="top-right">
+          <button class="btn-outline" onclick="openModal('supportModal')">Связаться с поддержкой</button>
+          <button class="btn" id="authTopBtn" onclick="openModal('authModal')">Войти / Профиль</button>
+        </div>
+      </header>
+
+      <main class="container">
+        <section id="tab-home" class="tab-pane active">
+          <div class="hero">
+            <div>
+              <h1 id="heroTitle">Маршруты по Казахстану · Алматы</h1>
+              <p>Умный подбор прогулок, локаций и бюджета для 90 городов РК с генерацией через Gemini API, карточками мест, ссылками на 2ГИС и сохранением в браузере.</p>
+            </div>
+            <div class="row-gap" style="margin-top:0;">
+              <button class="btn" style="background:#fff; color:var(--accent-2);" onclick="switchTab('builder')">Собрать маршрут с ИИ</button>
+              <button class="btn-outline" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.35);" onclick="switchTab('places')">Смотреть места</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card" style="margin-bottom:0;">
+              <div class="metric-sub">Городов в базе РК</div>
+              <div class="metric-val">90</div>
+              <div class="metric-sub">Все регионы Казахстана</div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="metric-sub">Детальных локаций</div>
+              <div class="metric-val" id="homePlacesMetric">36</div>
+              <div class="metric-sub">С точками поиска в 2ГИС</div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="metric-sub">Режим ИИ-генерации</div>
+              <div class="metric-val" id="homeAiStatus">Локальный режим</div>
+              <div class="metric-sub" id="homeUserStatus">Гостевой режим</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Быстрый поиск по 90 городам Казахстана</h2>
+            <input type="text" id="citySearchInput" class="input" style="width:100%;" placeholder="Введите название города (например: Алматы, Астана, Шымкент, Туркестан, Актау, Семей)..." oninput="renderCityQuickMatches()" />
+            <div class="chips" id="cityQuickMatches"></div>
+          </div>
+        </section>
+
+        <section id="tab-places" class="tab-pane">
+          <div class="card">
+            <h2>Города и локации Казахстана</h2>
+            <div class="row-gap">
+              <select id="placesCityFilter" class="select" onchange="renderPlacesCatalog()"></select>
+              <select id="placesCategoryFilter" class="select" onchange="renderPlacesCatalog()">
+                <option value="all">Все категории</option>
+                <option value="Природа и виды">Природа и виды</option>
+                <option value="Культура и история">Культура и история</option>
+                <option value="Гастро и кофейни">Гастро и кофейни</option>
+                <option value="Прогулки и отдых">Прогулки и отдых</option>
+              </select>
+              <input type="text" id="placesSearchInput" class="input" placeholder="Поиск по названию или вайбу..." oninput="renderPlacesCatalog()" />
+            </div>
+          </div>
+          <div class="grid-3" id="placesGrid"></div>
+        </section>
+
+        <section id="tab-builder" class="tab-pane">
+          <div class="card">
+            <h2>Конструктор маршрута с подключением Gemini API</h2>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div>
+                <div class="metric-sub" style="font-weight:700; color:var(--ink); margin-bottom:4px;">Город Казахстана</div>
+                <select id="builderCity" class="select" style="width:100%;" onchange="selectCity(this.value)"></select>
+              </div>
+              <div>
+                <div class="metric-sub" style="font-weight:700; color:var(--ink); margin-bottom:4px;">Погода и настроение дня</div>
+                <select id="weatherMoodSelect" class="select" style="width:100%;">
+                  <option value="Солнечно и бодро">Солнечно и бодро</option>
+                  <option value="Облачно и спокойно">Облачно и спокойно</option>
+                  <option value="Вечерние огни и уют">Вечерние огни и уют</option>
+                  <option value="Хочется вдохновения">Хочется вдохновения</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="metric-sub" style="font-weight:700; color:var(--ink);">Компания</div>
+            <div class="chips" id="companyChips">
+              <button class="chip active" data-company="solo" onclick="setCompany('solo')">Один (1.0x)</button>
+              <button class="chip" data-company="couple" onclick="setCompany('couple')">Вдвоём (1.85x)</button>
+              <button class="chip" data-company="group" onclick="setCompany('group')">Компания (3.2x)</button>
+            </div>
+
+            <div class="metric-sub" style="font-weight:700; color:var(--ink);">Передвижение</div>
+            <div class="chips" id="transportChips">
+              <button class="chip active" data-transport="walk" onclick="setTransport('walk')">Пешком / ОТ</button>
+              <button class="chip" data-transport="taxi" onclick="setTransport('taxi')">Такси / авто</button>
+            </div>
+
+            <div class="metric-sub" style="font-weight:700; color:var(--ink);">Настроение маршрута</div>
+            <div class="chips" id="moodChips">
+              <button class="chip active" data-mood="relax" onclick="setMood('relax')">Спокойный отдых</button>
+              <button class="chip" data-mood="active" onclick="setMood('active')">Актив и природа</button>
+              <button class="chip" data-mood="culture" onclick="setMood('culture')">Культура и досуг</button>
+              <button class="chip" data-mood="random" onclick="setMood('random')">Случайный микс</button>
+            </div>
+
+            <div class="metric-sub" style="font-weight:700; color:var(--ink);">Бюджет на человека (₸)</div>
+            <div class="chips" id="budgetChips">
+              <button class="chip" data-budget="0" onclick="setBudget(0)">0 ₸</button>
+              <button class="chip active" data-budget="2500" onclick="setBudget(2500)">2 500 ₸</button>
+              <button class="chip" data-budget="5000" onclick="setBudget(5000)">5 000 ₸</button>
+              <button class="chip" data-budget="10000" onclick="setBudget(10000)">10 000 ₸</button>
+            </div>
+
+            <div class="metric-sub" style="font-weight:700; color:var(--ink);">Длительность</div>
+            <div class="chips" id="hoursChips">
+              <button class="chip" data-hours="2" onclick="setHours(2)">2 ч</button>
+              <button class="chip active" data-hours="4" onclick="setHours(4)">4 ч</button>
+              <button class="chip" data-hours="6" onclick="setHours(6)">6 ч</button>
+            </div>
+
+            <div class="metric-sub" style="font-weight:700; color:var(--ink); margin-top:6px;">Пожелания к прогулке</div>
+            <input type="text" id="wishInput" class="input" style="width:100%; margin-top:4px;" placeholder="Например: уютная кофейня, красивые виды, без больших трат..." />
+
+            <div class="row-gap" style="margin-top:14px;">
+              <button class="btn" id="generateBtn" onclick="handleGenerate(true)">Сгенерировать маршрут</button>
+              <button class="btn-outline" onclick="handleGenerate(false)">Быстрый локальный вариант</button>
+            </div>
+
+            <div id="builderStatus" class="status">Готов к генерации маршрута. Если указан ключ Gemini API, модель сформирует персональный план; без ключа сработает встроенный алгоритм.</div>
+          </div>
+
+          <div class="card" id="routePanel">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h2 id="routeTitle" style="margin-bottom:4px;">Ваш маршрут ещё не сформирован</h2>
+                <div id="routeMeta" class="metric-sub">Нажмите «Сгенерировать маршрут» выше</div>
+              </div>
+              <div class="row-gap" style="margin-top:0;">
+                <button class="btn-soft" onclick="saveCurrentRoute()">Сохранить маршрут</button>
+                <button class="btn-outline" onclick="copyCurrentRoute()">Копировать</button>
+                <button class="btn-outline" onclick="buildReportSummary()">Сводка для отчёта</button>
+              </div>
+            </div>
+
+            <div id="routeSteps" style="margin-top:14px;"></div>
+            <pre id="reportSummaryBox" class="summary-pre"></pre>
+          </div>
+        </section>
+
+        <section id="tab-budget" class="tab-pane">
+          <div class="card">
+            <h2>Калькулятор бюджета прогулки</h2>
+            <div class="metric-sub">Базовый бюджет на человека: <strong id="budgetSliderVal">2 500 ₸</strong></div>
+            <input type="range" id="budgetSlider" min="0" max="25000" step="500" value="2500" style="width:100%; margin:10px 0;" oninput="syncBudgetSlider(this.value)" />
+            <div class="grid-3" style="margin-top:12px; margin-bottom:0;">
+              <div class="step-box">
+                <div class="metric-sub">На 1 человека</div>
+                <div class="metric-val" id="budgetPerPerson">2 500 ₸</div>
+              </div>
+              <div class="step-box">
+                <div class="metric-sub">С учётом компании (<span id="budgetCompLabel">solo</span>)</div>
+                <div class="metric-val" id="budgetTotalEstimate">2 500 ₸</div>
+              </div>
+              <div class="step-box">
+                <div class="metric-sub">Режим передвижения</div>
+                <div class="metric-val" id="budgetTransportLabel">Пешком / ОТ</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-notes" class="tab-pane">
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="card">
+              <h2>Чек-лист перед выходом</h2>
+              <div id="checklistBox"></div>
+            </div>
+            <div class="card">
+              <h2>Заметки к поездке</h2>
+              <textarea id="tripNotesArea" class="textarea" rows="7" style="width:100%;" placeholder="Запишите идеи, адреса, время встречи или детали для презентации..." oninput="saveNotes(this.value)"></textarea>
+              <div class="status" id="notesStatus">Заметки автоматически сохраняются в localStorage.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-saved" class="tab-pane">
+          <div class="card">
+            <h2>Избранные места</h2>
+            <div id="savedPlacesBox" class="grid-3" style="margin-bottom:0;"></div>
+          </div>
+          <div class="card">
+            <h2>Сохранённые маршруты, оценки и мини-дневник</h2>
+            <div id="savedRoutesBox"></div>
+          </div>
+        </section>
+
+        <section id="tab-scenarios" class="tab-pane">
+          <div class="card">
+            <h2>Готовые сценарии для быстрого теста и защиты</h2>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div class="step-box">
+                <div class="step-head">Сценарий 1. Алматы — вечерний вайб (4 ч, 5 000 ₸)</div>
+                <div class="metric-sub">Подходит для демонстрации основного пути пользователя: город, настроение, бюджет, ИИ-маршрут и точки в 2ГИС.</div>
+                <div class="row-gap"><button class="btn" onclick="applyPreset('Алматы','culture',5000,4,'Вечерние огни и прогулка по центру')">Запустить сценарий</button></div>
+              </div>
+              <div class="step-box">
+                <div class="step-head">Сценарий 2. Астана — архитектура и виды (4 ч, 5 000 ₸)</div>
+                <div class="metric-sub">Прогулка по левому и правому берегу, кофейни и обзорные локации.</div>
+                <div class="row-gap"><button class="btn" onclick="applyPreset('Астана','relax',5000,4,'Архитектура, набережная и уютное кафе')">Запустить сценарий</button></div>
+              </div>
+              <div class="step-box">
+                <div class="step-head">Сценарий 3. Шымкент — гастро и южный темп (2 ч, 2 500 ₸)</div>
+                <div class="metric-sub">Короткий маршрут с акцентом на локальную кухню и парки.</div>
+                <div class="row-gap"><button class="btn" onclick="applyPreset('Шымкент','relax',2500,2,'Вкусная еда и спокойная прогулка')">Запустить сценарий</button></div>
+              </div>
+              <div class="step-box">
+                <div class="step-head">Сценарий 4. Туркестан — история и культура (6 ч, 2 500 ₸)</div>
+                <div class="metric-sub">Насыщенный культурно-исторический маршрут на полдня.</div>
+                <div class="row-gap"><button class="btn" onclick="applyPreset('Туркестан','culture',2500,6,'Исторические места и атмосферные локации')">Запустить сценарий</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="supportModal" onclick="if(event.target===this) closeModal('supportModal')">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">Связаться с поддержкой RandomTrip KZ</h3>
+      <p class="metric-sub" style="margin:0 0 12px;">Команда VibeWay · Группа АЖиОЗ 25-11. Опишите вопрос или предложение.</p>
+      <input type="text" id="supportName" class="input" style="width:100%; margin-bottom:8px;" placeholder="Ваше имя или контакт" />
+      <textarea id="supportMsg" class="textarea" rows="4" style="width:100%;" placeholder="Сообщение..."></textarea>
+      <div id="supportFeedback" class="status" style="display:none;"></div>
+      <div class="row-gap" style="justify-content:flex-end; margin-top:12px;">
+        <button class="btn-outline" onclick="closeModal('supportModal')">Закрыть</button>
+        <button class="btn" onclick="sendSupportMessage()">Отправить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeModal('authModal')">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">Профиль и вход (локально)</h3>
+      <p class="metric-sub" style="margin:0 0 12px;">Данные сохраняются в браузере (localStorage) для удобной демонстрации.</p>
+      <input type="text" id="authLoginInput" class="input" style="width:100%; margin-bottom:8px;" placeholder="Логин или имя (например: demo_teacher)" />
+      <input type="password" id="authPassInput" class="input" style="width:100%;" placeholder="Пароль (например: vibe2026)" />
+      <div class="row-gap" style="justify-content:space-between; margin-top:14px;">
+        <button class="btn-outline" onclick="logoutUser()">Выйти</button>
+        <div class="row-gap" style="margin-top:0;">
+          <button class="btn-outline" onclick="closeModal('authModal')">Отмена</button>
+          <button class="btn" onclick="loginUser()">Войти / Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_CITIES = [
+      "Алматы", "Астана", "Шымкент", "Актобе", "Караганда", "Тараз", "Павлодар", "Усть-Каменогорск",
+      "Семей", "Атырау", "Костанай", "Кызылорда", "Уральск", "Петропавловск", "Актау", "Темиртау",
+      "Туркестан", "Кокшетау", "Талдыкорган", "Экибастуз", "Рудный", "Жанаозен", "Кентау", "Балхаш",
+      "Сатпаев", "Жезказган", "Каскелен", "Талгар", "Кульсары", "Аксу", "Риддер", "Арыс",
+      "Щучинск", "Степногорск", "Зайсан", "Шемонаиха", "Кандыагаш", "Шалкар", "Хромтау", "Алга",
+      "Жем", "Эмба", "Темир", "Аксай", "Шу", "Каратау", "Жанатас", "Аральск",
+      "Казалы", "Шиели", "Жанакорган", "Сарканд", "Ушарал", "Текели", "Уштобе", "Жаркент",
+      "Капшагай (Конаев)", "Есик", "Тайынша", "Булаево", "Мамлютка", "Сергеевка", "Аркалык", "Лисаковск",
+      "Житикара", "Тобыл", "Форт-Шевченко", "Бейнеу", "Шетпе", "Курчатов", "Аягоз", "Шар",
+      "Зыряновск (Алтай)", "Серебрянск", "Акколь", "Атбасар", "Державинск", "Ерейментау", "Есиль", "Макинск",
+      "Степняк", "Каркаралинск", "Абай", "Сарань", "Шахтинск", "Приозёрск", "Форт", "Байконур",
+      "Сарыагаш", "Ленгер"
+    ];
+
+    const PLACES_DB = [
+      { id: 1, city: "Алматы", name: "Кок-Тобе", cat: "Природа и виды", mood: "relax", cost: 2500, desc: "Панорамные виды на город и горы Заилийского Алатау." },
+      { id: 2, city: "Алматы", name: "Терренкур", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Тень деревьев вдоль реки Малая Алматинка для спокойной прогулки." },
+      { id: 3, city: "Алматы", name: "Арбат и Панфилова", cat: "Культура и история", mood: "culture", cost: 1500, desc: "Пешеходная зона, уличные музыканты, архитектура и кофейни." },
+      { id: 4, city: "Алматы", name: "Большое Алматинское ущелье", cat: "Природа и виды", mood: "active", cost: 3000, desc: "Горный воздух, активный темп и эффектные кадры." },
+      { id: 5, city: "Астана", name: "Водно-зелёный бульвар", cat: "Культура и история", mood: "culture", cost: 1500, desc: "Современная архитектура левобережья от Байтерека к Хан Шатыру." },
+      { id: 6, city: "Астана", name: "Набережная реки Есиль", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Прогулочные мосты и спокойный вид на воду в любое время дня." },
+      { id: 7, city: "Астана", name: "Ботанический сад Астаны", cat: "Природа и виды", mood: "relax", cost: 1000, desc: "Просторные аллеи и зелёные зоны для перезагрузки." },
+      { id: 8, city: "Шымкент", name: "Парк Независимости", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Южный простор, фонтаны и комфортные прогулочные дорожки." },
+      { id: 9, city: "Шымкент", name: "Цитадель Шымкала", cat: "Культура и история", mood: "culture", cost: 1000, desc: "Исторический центр города с обзором окрестностей." },
+      { id: 10, city: "Шымкент", name: "Дендропарк Шымкента", cat: "Природа и виды", mood: "active", cost: 500, desc: "Большая зелёная территория с редкими растениями." },
+      { id: 11, city: "Туркестан", name: "Мавзолей Ходжи Ахмеда Ясави", cat: "Культура и история", mood: "culture", cost: 1500, desc: "Знаковый историко-культурный памятник и благоустроенная площадь." },
+      { id: 12, city: "Туркестан", name: "Керуен-Сарай", cat: "Культура и история", mood: "culture", cost: 2500, desc: "Восточный комплекс с каналами, галереями и вечерней подсветкой." },
+      { id: 13, city: "Актау", name: "Набережная Каспийского моря", cat: "Природа и виды", mood: "relax", cost: 0, desc: "Морской бриз, закаты над Каспием и прогулочные зоны." },
+      { id: 14, city: "Актау", name: "Скальная тропа", cat: "Природа и виды", mood: "active", cost: 1000, desc: "Контрастные береговые пейзажи для любителей активного отдыха." },
+      { id: 15, city: "Караганда", name: "Центральный парк культуры и отдыха", cat: "Прогулки и отдых", mood: "relax", cost: 500, desc: "Озеро, тенистые аллеи и спокойный городской отдых." },
+      { id: 16, city: "Актобе", name: "Парк Первого Президента", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Открытые пространства и прогулочные дорожки в центре города." },
+      { id: 17, city: "Павлодар", name: "Набережная Иртыша", cat: "Природа и виды", mood: "relax", cost: 0, desc: "Прогулка вдоль широкой реки с видами на закат." },
+      { id: 18, city: "Усть-Каменогорск", name: "Стрелка Иртыша и Ульбы", cat: "Природа и виды", mood: "active", cost: 0, desc: "Слияние двух рек и живописные береговые виды." },
+      { id: 19, city: "Семей", name: "Остров Полковничий", cat: "Культура и история", mood: "culture", cost: 1000, desc: "Историко-культурные локации и прогулка у реки." },
+      { id: 20, city: "Атырау", name: "Пешеходный мост через Урал", cat: "Культура и история", mood: "culture", cost: 0, desc: "Символичная точка между Европой и Азией." },
+      { id: 21, city: "Костанай", name: "Набережная Тобола", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Спокойные прогулки и уютные городские виды." },
+      { id: 22, city: "Кызылорда", name: "Центральная площадь и набережная Сырдарьи", cat: "Культура и история", mood: "culture", cost: 0, desc: "Вечерние прогулки и знакомство с городским ритмом." },
+      { id: 23, city: "Уральск", name: "Старый город и набережная Чагана", cat: "Культура и история", mood: "culture", cost: 0, desc: "Купеческая архитектура и спокойные улицы." },
+      { id: 24, city: "Петропавловск", name: "Парк культуры и отдыха", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Уютный зелёный маршрут для отдыха в любое время года." },
+      { id: 25, city: "Тараз", name: "Комплекс Тектурмас", cat: "Культура и история", mood: "culture", cost: 500, desc: "Вид на реку Талас и историческая атмосфера города." },
+      { id: 26, city: "Кокшетау", name: "Озеро Копа", cat: "Природа и виды", mood: "relax", cost: 0, desc: "Близость к природе и спокойные прогулки у воды." },
+      { id: 27, city: "Талдыкорган", name: "Парк «Жастар»", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Современные аллеи и открытое пространство." },
+      { id: 28, city: "Экибастуз", name: "Центральный сквер и аллеи", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Короткий городской маршрут для перезагрузки." },
+      { id: 29, city: "Балхаш", name: "Побережье озера Балхаш", cat: "Природа и виды", mood: "relax", cost: 0, desc: "Уникальное озеро и просторные береговые виды." },
+      { id: 30, city: "Жезказган", name: "Центральный городской парк", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Спокойная прогулка по центру города." },
+      { id: 31, city: "Темиртау", name: "Набережная и центральные улицы", cat: "Прогулки и отдых", mood: "culture", cost: 0, desc: "Знакомство с индустриальной историей и прогулочными зонами." },
+      { id: 32, city: "Конаев", name: "Побережье Капшагайского водохранилища", cat: "Природа и виды", mood: "active", cost: 1500, desc: "Водные виды, отдых у берега и поездки на свежем воздухе." },
+      { id: 33, city: "Риддер", name: "Окрестности Западного Алтая", cat: "Природа и виды", mood: "active", cost: 1500, desc: "Горные тропы, леса и активный отдых на природе." },
+      { id: 34, city: "Щучинск", name: "Озеро Щучье", cat: "Природа и виды", mood: "relax", cost: 1000, desc: "Хвойный воздух и спокойный отдых у воды." },
+      { id: 35, city: "Сарыагаш", name: "Курортный парк и аллеи", cat: "Прогулки и отдых", mood: "relax", cost: 0, desc: "Размеренный отдых и прогулки в тёплую погоду." },
+      { id: 36, city: "Универсальная кофейня / локальный фудкорт", cat: "Гастро и кофейни", mood: "relax", cost: 2500, desc: "Пауза на кофе, чай или перекус по пути маршрута." }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      "Проверить заряд телефона и повербанк",
+      "Открыть точки в 2ГИС перед выходом",
+      "Взять воду, удобную обувь и одежду по погоде",
+      "Сохранить удачный маршрут в «Избранное»"
+    ];
+
+    const STORAGE_KEY = "randomtrip_kz_state_v1";
+
+    let state = {
+      city: "Алматы",
+      theme: "teal",
+      company: "solo",
+      transport: "walk",
+      mood: "relax",
+      budget: 2500,
+      hours: 4,
+      weatherMood: "Солнечно и бодро",
+      geminiKey: "",
+      user: null,
+      notes: "",
+      checklist: DEFAULT_CHECKLIST.map((t, i) => ({ id: i + 1, text: t, done: false })),
+      favPlaceIds: [],
+      routes: [],
+      lastRoute: null
+    };
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Ошибка сохранения в localStorage:", e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!Array.isArray(state.checklist) || !state.checklist.length) {
+            state.checklist = DEFAULT_CHECKLIST.map((t, i) => ({ id: i + 1, text: t, done: false }));
+          }
+        }
+      } catch (e) {
+        console.warn("Ошибка чтения localStorage:", e);
+      }
+    }
+
+    function getCompanyMultiplier() {
+      if (state.company === "couple") return 1.85;
+      if (state.company === "group") return 3.2;
+      return 1;
+    }
+
+    function setTheme(t) {
+      state.theme = t;
+      document.documentElement.setAttribute("data-theme", t === "teal" ? "" : t);
+      persist();
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-pane").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((el) => el.classList.toggle("active", el.dataset.tab === tabName));
+      const pane = document.getElementById("tab-" + tabName);
+      if (pane) pane.classList.add("active");
+      document.getElementById("sidebar").classList.remove("open");
+      if (tabName === "saved") renderFavsAndRoutes();
+      if (tabName === "budget") syncBudgetUI();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function selectCity(cityName) {
+      if (!cityName) return;
+      state.city = cityName;
+      ["globalCitySelect", "builderCity", "placesCityFilter"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (sel) {
+          if (id === "placesCityFilter" && !ALL_CITIES.includes(cityName)) return;
+          sel.value = cityName;
+        }
+      });
+      document.getElementById("heroTitle").textContent = `Маршруты по Казахстану · ${cityName}`;
+      persist();
+      renderPlacesCatalog();
+    }
+
+    function randomCityPick() {
+      const c = ALL_CITIES[Math.floor(Math.random() * ALL_CITIES.length)];
+      selectCity(c);
+    }
+
+    function populateCitySelects() {
+      const opts = ALL_CITIES.map((c) => `<option value="${c}">${c}</option>`).join("");
+      document.getElementById("globalCitySelect").innerHTML = opts;
+      document.getElementById("builderCity").innerHTML = opts;
+      document.getElementById("placesCityFilter").innerHTML = `<option value="all">Все города (90)</option>` + opts;
+      selectCity(state.city);
+    }
+
+    function renderCityQuickMatches() {
+      const q = (document.getElementById("citySearchInput").value || "").trim().toLowerCase();
+      const filtered = q
+        ? ALL_CITIES.filter((c) => c.toLowerCase().includes(q)).slice(0, 14)
+        : ["Алматы", "Астана", "Шымкент", "Туркестан", "Актау", "Караганда", "Актобе", "Семей", "Павлодар", "Атырау"];
+      const box = document.getElementById("cityQuickMatches");
+      box.innerHTML = filtered.map((c) => `<button class="chip ${state.city === c ? "active" : ""}" onclick="selectCity('${c.replace(/'/g, "\\'")}')">${c}</button>`).join("");
+    }
+
+    function renderPlacesCatalog() {
+      const cityVal = document.getElementById("placesCityFilter").value;
+      const catVal = document.getElementById("placesCategoryFilter").value;
+      const q = (document.getElementById("placesSearchInput").value || "").trim().toLowerCase();
+
+      const list = PLACES_DB.filter((p) => {
+        const matchCity = cityVal === "all" || p.city === cityVal || p.id === 36;
+        const matchCat = catVal === "all" || p.cat === catVal;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.city.toLowerCase().includes(q);
+        return matchCity && matchCat && matchQ;
+      });
+
+      document.getElementById("placesCountBadge").textContent = String(list.length);
+      const grid = document.getElementById("placesGrid");
+      grid.innerHTML = list.map((p) => {
+        const isFav = state.favPlaceIds.includes(p.id);
+        const gisUrl = "[https://2gis.kz/search/](https://2gis.kz/search/)" + encodeURIComponent(`${p.name} ${p.city === "Универсальная кофейня / локальный фудкорт" ? state.city : p.city} Казахстан`);
+        return `
+          <div class="place-card">
+            <div>
+              <div class="place-cat">${p.city} · ${p.cat}</div>
+              <div class="place-title">${p.name}</div>
+              <div class="metric-sub">${p.desc}</div>
+              <div class="metric-sub" style="margin-top:6px; font-weight:700; color:var(--ink);">Ориентир: ${p.cost.toLocaleString("ru-RU")} ₸</div>
+            </div>
+            <div class="row-gap">
+              <button class="btn-soft" onclick="toggleFavPlace(${p.id})">${isFav ? "В избранном" : "В избранное"}</button>
+              <a class="btn-outline" target="_blank" rel="noopener" href="${gisUrl}">2ГИС</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleFavPlace(id) {
+      const idx = state.favPlaceIds.indexOf(id);
+      if (idx >= 0) state.favPlaceIds.splice(idx, 1);
+      else state.favPlaceIds.push(id);
+      persist();
+      renderPlacesCatalog();
+      renderFavsAndRoutes();
+      updateBadges();
+    }
+
+    function setCompany(v) {
+      state.company = v;
+      document.querySelectorAll("#companyChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.company === v));
+      persist();
+      syncBudgetUI();
+    }
+
+    function setTransport(v) {
+      state.transport = v;
+      document.querySelectorAll("#transportChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.transport === v));
+      persist();
+      syncBudgetUI();
+    }
+
+    function setMood(v) {
+      state.mood = v;
+      document.querySelectorAll("#moodChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.mood === v));
+      persist();
+    }
+
+    function setBudget(v) {
+      state.budget = Number(v);
+      document.querySelectorAll("#budgetChips .chip").forEach((c) => c.classList.toggle("active", Number(c.dataset.budget) === state.budget));
+      const slider = document.getElementById("budgetSlider");
+      if (slider) slider.value = state.budget;
+      persist();
+      syncBudgetUI();
+    }
+
+    function setHours(v) {
+      state.hours = Number(v);
+      document.querySelectorAll("#hoursChips .chip").forEach((c) => c.classList.toggle("active", Number(c.dataset.hours) === state.hours));
+      persist();
+    }
+
+    function syncBudgetSlider(val) {
+      setBudget(Number(val));
+    }
+
+    function syncBudgetUI() {
+      const mult = getCompanyMultiplier();
+      const total = Math.round(state.budget * mult);
+      document.getElementById("budgetSliderVal").textContent = `${state.budget.toLocaleString("ru-RU")} ₸`;
+      document.getElementById("budgetPerPerson").textContent = `${state.budget.toLocaleString("ru-RU")} ₸`;
+      document.getElementById("budgetCompLabel").textContent = `${state.company} (${mult}x)`;
+      document.getElementById("budgetTotalEstimate").textContent = `${total.toLocaleString("ru-RU")} ₸`;
+      document.getElementById("budgetTransportLabel").textContent = state.transport === "taxi" ? "Такси / авто" : "Пешком / ОТ";
+    }
+
+    function buildLocalRouteData(city, wish) {
+      const cityPlaces = PLACES_DB.filter((p) => p.city === city && p.id !== 36);
+      const fallbackPlaces = PLACES_DB.filter((p) => state.mood === "random" || p.mood === state.mood);
+      const pool = cityPlaces.length ? cityPlaces : fallbackPlaces;
+      const stepsCount = state.hours >= 6 ? 4 : state.hours >= 4 ? 3 : 2;
+      const selected = [];
+      for (let i = 0; i < stepsCount; i++) {
+        selected.push(pool[i % pool.length]);
+      }
+      if (state.budget >= 2000 && selected.length >= 2) {
+        selected[1] = PLACES_DB[35];
+      }
+
+      const stepHours = Math.max(1, Math.round(state.hours / selected.length));
+      const steps = selected.map((place, idx) => ({
+        stepTitle: `${idx + 1}. ${place.name} (${stepHours} ч)`,
+        placeQuery: place.name === "Универсальная кофейня / локальный фудкорт" ? `Кофейня ${city}` : place.name,
+        description: `${place.desc} Учтён формат: ${state.transport === "taxi" ? "передвижение на такси/авто" : "пешая прогулка и общественный транспорт"}, погода/настрой: ${state.weatherMood}.`
+      }));
+
+      return {
+        source: "Локальный алгоритм",
+        title: `Маршрут по г. ${city} · ${state.hours} ч`,
+        summary: `Город: ${city} | Бюджет: ${state.budget.toLocaleString("ru-RU")} ₸/чел | Компания: ${state.company} | Пожелание: ${wish || "без особых ограничений"}`,
+        steps
+      };
+    }
+
+    async function callGeminiRoute(city, wish) {
+      const apiKey = (state.geminiKey || "").trim();
+      if (!apiKey) return null;
+
+      const prompt = [
+        "Ты — ИИ-ассистент туристического проекта RandomTrip KZ.",
+        "Составь подробный и реалистичный маршрут прогулки по городу Казахстана.",
+        `Город: ${city}`,
+        `Длительность: ${state.hours} ч`,
+        `Бюджет на человека: ${state.budget} тенге`,
+        `Компания: ${state.company}`,
+        `Передвижение: ${state.transport === "taxi" ? "такси/авто" : "пешком/ОТ"}`,
+        `Настроение: ${state.mood}, погода/день: ${state.weatherMood}`,
+        `Пожелания пользователя: ${wish || "интересные локации и комфортный темп"}`,
+        "",
+        "Ответь СТРОГО в формате JSON без markdown-блоков:",
+        '{"title":"название маршрута","summary":"краткая сводка","steps":[{"stepTitle":"1. Название точки (время)","placeQuery":"название для поиска в 2ГИС","description":"что делать и почему подходит"}]}'
+      ].join("\n");
+
+      const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$){encodeURIComponent(apiKey)}`;
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7 }
+        })
+      });
+
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+
+      const data = await resp.json();
+      const rawText = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || !Array.isArray(parsed.steps) || !parsed.steps.length) {
+        throw new Error("Некорректная структура ответа модели");
+      }
+
+      return {
+        source: "Gemini API (gemini-3.5-flash-lite)",
+        title: parsed.title || `ИИ-маршрут по г. ${city}`,
+        summary: parsed.summary || `Сформировано ИИ для города ${city} (${state.hours} ч).`,
+        steps: parsed.steps
+      };
+    }
+
+    async function handleGenerate(useAiIfAvailable = true) {
+      state.weatherMood = document.getElementById("weatherMoodSelect").value;
+      const city = document.getElementById("builderCity").value || state.city;
+      const wish = (document.getElementById("wishInput").value || "").trim();
+      selectCity(city);
+
+      const statusEl = document.getElementById("builderStatus");
+      const genBtn = document.getElementById("generateBtn");
+
+      if (useAiIfAvailable && state.geminiKey && state.geminiKey.trim()) {
+        genBtn.disabled = true;
+        statusEl.className = "status";
+        statusEl.textContent = "Отправляем запрос в Gemini API...";
+        try {
+          const aiRoute = await callGeminiRoute(city, wish);
+          state.lastRoute = aiRoute;
+          persist();
+          renderRoute(aiRoute);
+          statusEl.className = "status ok";
+          statusEl.textContent = `Маршрут успешно сгенерирован через ${aiRoute.source}.`;
+          return;
+        } catch (err) {
+          const fallback = buildLocalRouteData(city, wish);
+          state.lastRoute = fallback;
+          persist();
+          renderRoute(fallback);
+          statusEl.className = "status warn";
+          statusEl.textContent = `Не удалось получить ответ от Gemini API (${err.message}). Показан резервный локальный маршрут.`;
+          return;
+        } finally {
+          genBtn.disabled = false;
+        }
+      }
+
+      const localRoute = buildLocalRouteData(city, wish);
+      state.lastRoute = localRoute;
+      persist();
+      renderRoute(localRoute);
+      statusEl.className = "status";
+      statusEl.textContent = "Сформирован локальный маршрут (для генерации через ИИ добавьте ключ Gemini API в блоке настройки ИИ ниже).";
+    }
+
+    function renderRoute(data) {
+      if (!data) return;
+      const city = document.getElementById("builderCity").value || state.city;
+      document.getElementById("routeTitle").textContent = data.title;
+      document.getElementById("routeMeta").textContent = `${data.summary} · Источник: ${data.source}`;
+      document.getElementById("reportSummaryBox").style.display = "none";
+
+      const stepsBox = document.getElementById("routeSteps");
+      stepsBox.innerHTML = data.steps.map((s) => {
+        const queryTarget = s.placeQuery || String(s.stepTitle || "").replace(/^\d+\.\s*/, "").replace(/\s*\([^)]*\)\s*$/, "");
+        const gisUrl = "https://2gis.kz/search/" + encodeURIComponent(`${queryTarget} ${city} Казахстан`);
+        return `
+          <div class="step-box">
+            <div class="step-head">${s.stepTitle}</div>
+            <div class="metric-sub" style="color:var(--ink);">${s.description}</div>
+            <div class="row-gap">
+              <a class="btn-outline" style="padding:5px 10px; font-size:12px;" target="_blank" rel="noopener" href="${gisUrl}">Открыть точку в 2ГИС</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveCurrentRoute() {
+      if (!state.lastRoute) return;
+      state.routes.unshift({
+        ...state.lastRoute,
+        city: state.city,
+        savedAt: new Date().toLocaleString("ru-RU"),
+        rating: 0,
+        diary: ""
+      });
+      persist();
+      updateBadges();
+      renderFavsAndRoutes();
+      const st = document.getElementById("builderStatus");
+      st.className = "status ok";
+      st.textContent = "Маршрут сохранён в раздел «Избранное».";
+    }
+
+    function copyCurrentRoute() {
+      if (!state.lastRoute) return;
+      const lines = [
+        state.lastRoute.title,
+        state.lastRoute.summary,
+        ...state.lastRoute.steps.map((s) => `• ${s.stepTitle}: ${s.description}`)
+      ].join("\n");
+      navigator.clipboard?.writeText(lines);
+      const st = document.getElementById("builderStatus");
+      st.className = "status ok";
+      st.textContent = "Текст маршрута скопирован в буфер обмена.";
+    }
+
+    function buildReportSummary() {
+      if (!state.lastRoute) return;
+      const box = document.getElementById("reportSummaryBox");
+      const text = [
+        "=== СВОДКА ДЛЯ ОТЧЁТА КТ 3 (RandomTrip KZ) ===",
+        "Команда: VibeWay | Группа: АЖиОЗ 25-11",
+        `Город: ${state.city} | Длительность: ${state.hours} ч | Бюджет: ${state.budget} ₸`,
+        `Источник генерации: ${state.lastRoute.source}`,
+        `Маршрут: ${state.lastRoute.title}`,
+        "Шаги:",
+        ...state.lastRoute.steps.map((s) => `- ${s.stepTitle} — ${s.description}`)
+      ].join("\n");
+      box.textContent = text;
+      box.style.display = "block";
+    }
+
+    function applyPreset(city, mood, budget, hours, wish) {
+      selectCity(city);
+      setMood(mood);
+      setBudget(budget);
+      setHours(hours);
+      document.getElementById("wishInput").value = wish;
+      switchTab("builder");
+      handleGenerate(true);
+    }
+
+    function renderChecklist() {
+      const box = document.getElementById("checklistBox");
+      box.innerHTML = state.checklist.map((item) => `
+        <label class="checklist-item">
+          <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleCheck(${item.id})" />
+          <span style="${item.done ? "text-decoration:line-through; color:var(--muted);" : ""}">${item.text}</span>
+        </label>
+      `).join("");
+    }
+
+    function toggleCheck(id) {
+      const item = state.checklist.find((x) => x.id === id);
+      if (item) {
+        item.done = !item.done;
+        persist();
+        renderChecklist();
+      }
+    }
+
+    function saveNotes(val) {
+      state.notes = val;
+      persist();
+      document.getElementById("notesStatus").textContent = "Сохранено в localStorage (" + new Date().toLocaleTimeString("ru-RU") + ").";
+    }
+
+    function renderFavsAndRoutes() {
+      const favBox = document.getElementById("savedPlacesBox");
+      const favItems = PLACES_DB.filter((p) => state.favPlaceIds.includes(p.id));
+      favBox.innerHTML = favItems.length
+        ? favItems.map((p) => `
+            <div class="place-card">
+              <div>
+                <div class="place-cat">${p.city} · ${p.cat}</div>
+                <div class="place-title">${p.name}</div>
+                <div class="metric-sub">${p.desc}</div>
+              </div>
+              <div class="row-gap">
+                <button class="btn-outline" onclick="toggleFavPlace(${p.id})">Убрать</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="metric-sub">Пока нет избранных мест. Добавьте их во вкладке «Города и места».</div>`;
+
+      const rb = document.getElementById("savedRoutesBox");
+      if (!state.routes.length) {
+        rb.innerHTML = `<div class="metric-sub">Сохранённых маршрутов пока нет. Сформируйте маршрут в «Конструкторе» и нажмите «Сохранить маршрут».</div>`;
+        return;
+      }
+
+      rb.innerHTML = state.routes.map((r, i) => {
+        const rating = r.rating || 0;
+        const diary = r.diary || "";
+        return `
+          <div class="step-box">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div class="step-head">${r.title}</div>
+              <div class="metric-sub">${r.savedAt || ""} · ${r.source || ""}</div>
+            </div>
+            <div class="metric-sub">${r.summary || ""}</div>
+            <div class="row-gap" style="margin-top:8px;">
+              <span class="metric-sub" style="font-weight:700;">Оценка:</span>
+              ${[1, 2, 3, 4, 5].map((n) => `<button class="star-btn ${rating >= n ? "active" : ""}" onclick="rateSavedRoute(${i}, ${n})">${n}★</button>`).join("")}
+            </div>
+            <input type="text" class="input" style="width:100%; margin-top:8px; font-size:12.5px;" placeholder="Мини-дневник: впечатления о прогулке..." value="${String(diary).replace(/"/g, "&quot;")}" onchange="saveRouteDiary(${i}, this.value)" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function rateSavedRoute(idx, stars) {
+      if (!state.routes[idx]) return;
+      state.routes[idx].rating = stars;
+      persist();
+      renderFavsAndRoutes();
+    }
+
+    function saveRouteDiary(idx, text) {
+      if (!state.routes[idx]) return;
+      state.routes[idx].diary = text;
+      persist();
+    }
+
+    function updateBadges() {
+      document.getElementById("savedCountBadge").textContent = String(state.favPlaceIds.length + state.routes.length);
+      document.getElementById("homeAiStatus").textContent = state.geminiKey && state.geminiKey.trim() ? "Gemini API активен" : "Локальный режим";
+      document.getElementById("homeUserStatus").textContent = state.user ? `Пользователь: ${state.user.login}` : "Гостевой режим";
+      document.getElementById("authTopBtn").textContent = state.user ? state.user.login : "Войти / Профиль";
+    }
+
+    function loginUser() {
+      const login = (document.getElementById("authLoginInput").value || "").trim();
+      const pass = (document.getElementById("authPassInput").value || "").trim();
+      if (!login) return;
+      state.user = { login, hasPass: Boolean(pass) };
+      persist();
+      updateBadges();
+      closeModal("authModal");
+    }
+
+    function logoutUser() {
+      state.user = null;
+      persist();
+      updateBadges();
+      closeModal("authModal");
+    }
+
+    function sendSupportMessage() {
+      const msg = (document.getElementById("supportMsg").value || "").trim();
+      const fb = document.getElementById("supportFeedback");
+      fb.style.display = "block";
+      if (!msg) {
+        fb.className = "status warn";
+        fb.textContent = "Введите текст сообщения перед отправкой.";
+        return;
+      }
+      fb.className = "status ok";
+      fb.textContent = "Заявка зафиксирована в интерфейсе прототипа (VibeWay · АЖиОЗ 25-11).";
+      document.getElementById("supportMsg").value = "";
+    }
+
+    function initAiConfigBlock() {
+      const builderCard = document.querySelector("#tab-builder .card");
+      if (!builderCard || document.getElementById("aiKeyPanel")) return;
+      const box = document.createElement("div");
+      box.id = "aiKeyPanel";
+      box.style.cssText = "margin-top:14px; padding:12px; border:1px dashed var(--line); border-radius:12px; background:var(--surface-2);";
+      box.innerHTML = `
+        <div style="font-weight:800; font-size:13px; margin-bottom:4px;">Настройка ключа Gemini API (сохраняется только в вашем браузере)</div>
+        <div class="metric-sub" style="margin-bottom:8px;">Модель: <code>gemini-3.5-flash-lite</code> · Для живой проверки ИИ вставьте ваш ключ из Google AI Studio.</div>
+        <div class="row-gap" style="margin-top:0;">
+          <input type="password" id="geminiKeyField" class="input" style="flex:1; min-width:210px;" placeholder="Вставьте API-ключ Gemini..." />
+          <button class="btn-outline" type="button" onclick="saveGeminiKeyFromUi()">Сохранить ключ</button>
+          <button class="btn-outline" type="button" onclick="clearGeminiKeyFromUi()">Очистить</button>
+        </div>
+      `;
+      builderCard.appendChild(box);
+      const field = document.getElementById("geminiKeyField");
+      if (field && state.geminiKey) field.value = state.geminiKey;
+    }
+
+    function saveGeminiKeyFromUi() {
+      const field = document.getElementById("geminiKeyField");
+      state.geminiKey = field ? field.value.trim() : "";
+      persist();
+      updateBadges();
+      const st = document.getElementById("builderStatus");
+      st.className = state.geminiKey ? "status ok" : "status";
+      st.textContent = state.geminiKey ? "Ключ Gemini API сохранён в браузере. Нажмите «Сгенерировать маршрут»." : "Ключ очищен; используется локальный генератор.";
+    }
+
+    function clearGeminiKeyFromUi() {
+      const field = document.getElementById("geminiKeyField");
+      if (field) field.value = "";
+      state.geminiKey = "";
+      persist();
+      updateBadges();
+      const st = document.getElementById("builderStatus");
+      st.className = "status";
+      st.textContent = "Ключ Gemini API удалён из localStorage.";
+    }
+
+    function initVibeDiceOnHome() {
+      const homeTab = document.getElementById("tab-home");
+      if (!homeTab || document.getElementById("vibeDiceCard")) return;
+      const box = document.createElement("div");
+      box.id = "vibeDiceCard";
+      box.className = "vibe-dice-card";
+      box.innerHTML = `
+        <div>
+          <div class="place-cat">КУБИК ВАЙБА ДНЯ</div>
+          <div id="diceTitle" style="font-weight:800; font-size:15px; margin-top:2px;">Нажми «Бросить кубик» для случайного вызова</div>
+          <div id="diceSub" class="metric-sub" style="margin-top:2px;">Случайный город РК, формат и бюджет в один клик</div>
+        </div>
+        <div class="row-gap" style="margin-top:0;">
+          <button id="rollDiceBtn" class="btn-outline" onclick="rollVibeDice()">Бросить кубик</button>
+          <button id="acceptDiceBtn" class="btn" style="display:none;" onclick="acceptVibeDice()">Принять вызов</button>
+        </div>
+      `;
+      const firstCard = homeTab.querySelector(".card");
+      if (firstCard) homeTab.insertBefore(box, firstCard);
+      else homeTab.appendChild(box);
+    }
+
+    let currentDiceChallenge = null;
+    function rollVibeDice() {
+      const btn = document.getElementById("rollDiceBtn");
+      if (btn) {
+        btn.classList.remove("dice-spin");
+        void btn.offsetWidth;
+        btn.classList.add("dice-spin");
+      }
+      const budgets = [0, 2500, 5000, 10000];
+      const moods = [
+        { id: "relax", name: "Спокойный отдых" },
+        { id: "active", name: "Актив и природа" },
+        { id: "culture", name: "Культура и досуг" },
+        { id: "random", name: "Случайный микс" }
+      ];
+      const hoursList = [2, 4, 6];
+      currentDiceChallenge = {
+        city: ALL_CITIES[Math.floor(Math.random() * ALL_CITIES.length)],
+        b: budgets[Math.floor(Math.random() * budgets.length)],
+        m: moods[Math.floor(Math.random() * moods.length)],
+        h: hoursList[Math.floor(Math.random() * hoursList.length)]
+      };
+      document.getElementById("diceTitle").textContent = `${currentDiceChallenge.city}: ${currentDiceChallenge.m.name} на ${currentDiceChallenge.h} ч`;
+      document.getElementById("diceSub").textContent = `Ориентир бюджета: ${currentDiceChallenge.b.toLocaleString("ru-RU")} ₸ на человека`;
+      document.getElementById("acceptDiceBtn").style.display = "inline-flex";
+    }
+
+    function acceptVibeDice() {
+      if (!currentDiceChallenge) return;
+      selectCity(currentDiceChallenge.city);
+      setBudget(currentDiceChallenge.b);
+      setMood(currentDiceChallenge.m.id);
+      setHours(currentDiceChallenge.h);
+      document.getElementById("wishInput").value = "Вызов кубика вайба дня";
+      switchTab("builder");
+      handleGenerate(true);
+    }
+
+    loadState();
+    setTheme(state.theme || "teal");
+    populateCitySelects();
+    initVibeDiceOnHome();
+    renderCityQuickMatches();
+    renderPlacesCatalog();
+    initAiConfigBlock();
+    syncBudgetUI();
+    renderChecklist();
+    document.getElementById("tripNotesArea").value = state.notes || "";
+    renderFavsAndRoutes();
+    updateBadges();
+    if (state.lastRoute) {
+      renderRoute(state.lastRoute);
+    }
+  </script>
+</body>
+</html>
